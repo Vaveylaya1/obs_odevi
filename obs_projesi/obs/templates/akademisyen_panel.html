@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Akademisyen Paneli — OBS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Hoş Geldiniz, {{ akademisyen.unvan }} {{ akademisyen.ad }} {{ akademisyen.soyad }} 👨‍🏫</h1>
+  <p>Bu dönem {{ dersler|length }} ders veriyorsunuz.</p>
+</div>
+
+<div class="grid3">
+  <div class="stat-card">
+    <div class="stat-num">{{ dersler|length }}</div>
+    <div class="stat-label">Verilen Ders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:var(--accent2)">—</div>
+    <div class="stat-label">Toplam Öğrenci</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:var(--success)">2025</div>
+    <div class="stat-label">Dönem</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Verdiğim Dersler</div>
+  {% if not dersler %}
+    <p style="color:var(--muted); text-align:center; padding:2rem">Henüz atanmış ders bulunmuyor.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr>
+        <th>Ders Kodu</th>
+        <th>Ders Adı</th>
+        <th>Kredi</th>
+        <th>İşlemler</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ders in dersler %}
+      <tr>
+        <td><span class="badge badge-purple">{{ ders.kod }}</span></td>
+        <td><strong>{{ ders.ad }}</strong></td>
+        <td><span class="badge badge-blue">{{ ders.kredi }} AKTS</span></td>
+        <td>
+          <a href="/akademisyen/ders/{{ ders.id }}" class="btn btn-primary btn-sm">
+            Öğrenciler & Not Girişi →
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

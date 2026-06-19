@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}OBS Sistemi{% endblock %}</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3250;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --radius: 12px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; }
+
+  /* NAV */
+  nav {
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:0 2rem;
+    height:60px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:sticky; top:0; z-index:100;
+  }
+  .nav-brand { font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:1px; }
+  .nav-brand span { color:var(--text); }
+  .nav-right { display:flex; align-items:center; gap:1rem; }
+  .nav-badge {
+    background:var(--surface2);
+    border:1px solid var(--border);
+    padding:4px 12px;
+    border-radius:20px;
+    font-size:0.82rem;
+    color:var(--muted);
+  }
+  .btn-logout {
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--muted);
+    padding:6px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:0.82rem;
+    text-decoration:none;
+    transition:.2s;
+  }
+  .btn-logout:hover { border-color:var(--danger); color:var(--danger); }
+
+  /* LAYOUT */
+  .page { max-width:1100px; margin:2rem auto; padding:0 1.5rem; }
+  .page-header { margin-bottom:2rem; }
+  .page-header h1 { font-size:1.6rem; font-weight:700; }
+  .page-header p { color:var(--muted); margin-top:4px; font-size:0.9rem; }
+
+  /* CARDS */
+  .card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:1.5rem;
+    margin-bottom:1.5rem;
+  }
+  .card-title {
+    font-size:1rem;
+    font-weight:600;
+    color:var(--accent2);
+    margin-bottom:1.2rem;
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+  }
+  .card-title::before { content:''; width:3px; height:1rem; background:var(--accent); border-radius:2px; display:block; }
+
+  /* GRID */
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+
+  /* STATS */
+  .stat-card {
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:1.2rem;
+    text-align:center;
+  }
+  .stat-num { font-size:2rem; font-weight:700; color:var(--accent); }
+  .stat-label { font-size:0.78rem; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:1px; }
+
+  /* TABLE */
+  table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+  th {
+    text-align:left;
+    padding:10px 14px;
+    color:var(--muted);
+    font-weight:600;
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:.8px;
+    border-bottom:1px solid var(--border);
+  }
+  td { padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:var(--surface2); }
+
+  /* BADGE */
+  .badge {
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:20px;
+    font-size:0.75rem;
+    font-weight:600;
+  }
+  .badge-green { background:#14532d; color:#86efac; }
+  .badge-yellow { background:#451a03; color:#fcd34d; }
+  .badge-red { background:#450a0a; color:#fca5a5; }
+  .badge-blue { background:#1e1b4b; color:#a5b4fc; }
+  .badge-purple { background:#2e1065; color:#c4b5fd; }
+
+  /* NOTE DISPLAY */
+  .not-val {
+    font-weight:700;
+    font-size:1.05rem;
+  }
+  .not-val.geçti { color:var(--success); }
+  .not-val.kaldı { color:var(--danger); }
+  .not-val.orta { color:var(--warning); }
+
+  /* FORMS */
+  .form-group { margin-bottom:1rem; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:5px; }
+  input, select {
+    width:100%;
+    background:var(--surface2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:9px 12px;
+    border-radius:8px;
+    font-size:0.9rem;
+    outline:none;
+    transition:.2s;
+  }
+  input:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(108,99,255,.15); }
+  .btn {
+    padding:9px 20px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    font-size:0.88rem;
+    font-weight:600;
+    transition:.2s;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:hover { background:#5b54e8; }
+  .btn-outline { background:transparent; border:1px solid var(--border); color:var(--muted); }
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-danger { background:var(--danger); color:#fff; }
+  .btn-sm { padding:5px 12px; font-size:0.8rem; }
+
+  /* TABS */
+  .tabs { display:flex; gap:.5rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+  .tab {
+    padding:8px 18px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:0.85rem;
+    transition:.2s;
+    text-decoration:none;
+  }
+  .tab.active, .tab:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  /* FLASH */
+  .flash { padding:12px 16px; border-radius:8px; margin-bottom:1rem; font-size:0.88rem; }
+  .flash.success { background:#14532d; color:#86efac; border:1px solid #166534; }
+  .flash.error { background:#450a0a; color:#fca5a5; border:1px solid #7f1d1d; }
+
+  /* MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:200; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:2rem;
+    width:100%;
+    max-width:480px;
+    max-height:90vh;
+    overflow-y:auto;
+  }
+  .modal h2 { font-size:1.1rem; margin-bottom:1.2rem; color:var(--accent2); }
+  .modal-close { float:right; cursor:pointer; color:var(--muted); font-size:1.2rem; background:none; border:none; }
+
+  /* ACCORDION */
+  .accordion-header {
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:1rem 1.2rem;
+    cursor:pointer;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:.5rem;
+    transition:.2s;
+  }
+  .accordion-header:hover { border-color:var(--accent); }
+  .accordion-body { display:none; margin-bottom:.5rem; }
+  .accordion-body.open { display:block; }
+
+  /* PROGRESS BAR */
+  .progress { background:var(--surface2); border-radius:20px; height:6px; overflow:hidden; margin-top:4px; }
+  .progress-fill { height:100%; border-radius:20px; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+
+  /* RESPONSIVE */
+  @media(max-width:700px) { .grid2,.grid3 { grid-template-columns:1fr; } }
+</style>
+{% block extra_style %}{% endblock %}
+</head>
+<body>
+
+{% if session.rol %}
+<nav>
+  <div class="nav-brand">OBS<span>•SYS</span></div>
+  <div class="nav-right">
+    <span class="nav-badge">
+      {% if session.rol == 'ogrenci' %}🎓 Öğrenci
+      {% elif session.rol == 'akademisyen' %}👨‍🏫 Akademisyen
+      {% else %}🛡 Admin
+      {% endif %}
+      — {{ session.kullanici_adi }}
+    </span>
+    <a href="/logout" class="btn-logout">Çıkış</a>
+  </div>
+</nav>
+{% endif %}
+
+<div class="page">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

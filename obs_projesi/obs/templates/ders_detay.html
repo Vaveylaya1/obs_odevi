@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}{{ ders.ad }} — OBS{% endblock %}
+
+{% block extra_style %}
+<style>
+.not-input {
+  width:70px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:6px 8px;
+  border-radius:6px;
+  font-size:0.9rem;
+  text-align:center;
+}
+.not-input:focus { border-color:var(--accent); outline:none; }
+.save-row { background:var(--surface2); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1rem">
+  <a href="/akademisyen" class="btn btn-outline btn-sm">← Geri</a>
+</div>
+
+<div class="page-header">
+  <h1>{{ ders.kod }} — {{ ders.ad }}</h1>
+  <p>{{ akademisyen.unvan }} {{ akademisyen.ad }} {{ akademisyen.soyad }} &nbsp;|&nbsp; {{ ogrenciler|length }} öğrenci</p>
+</div>
+
+<div class="card">
+  <div class="card-title">Öğrenci Listesi & Not Girişi</div>
+  {% if not ogrenciler %}
+    <p style="color:var(--muted); text-align:center; padding:2rem">Bu derse kayıtlı öğrenci bulunmuyor.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Ad Soyad</th>
+        <th>Devamsızlık</th>
+        <th>Vize</th>
+        <th>Final</th>
+        <th>Proje</th>
+        <th>Sunum</th>
+        <th>Profil</th>
+        <th>Kaydet</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for og in ogrenciler %}
+      <tr>
+        <td><span class="badge badge-blue">{{ og.numara }}</span></td>
+        <td><strong>{{ og.ad }} {{ og.soyad }}</strong></td>
+        <td>
+          {% if og.devamsizlik >= 7 %}
+            <span class="badge badge-red">{{ og.devamsizlik }} ⚠️</span>
+          {% elif og.devamsizlik >= 4 %}
+            <span class="badge badge-yellow">{{ og.devamsizlik }}</span>
+          {% else %}
+            <span class="badge badge-green">{{ og.devamsizlik }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <form method="POST" action="/akademisyen/not-gir/{{ og.od_id }}" style="display:contents">
+          <input class="not-input" type="number" name="vize" min="0" max="100"
+                 value="{{ og.vize if og.vize is not none else '' }}" placeholder="—">
+        </td>
+        <td>
+          <input class="not-input" type="number" name="final" min="0" max="100"
+                 value="{{ og.final if og.final is not none else '' }}" placeholder="—">
+        </td>
+        <td>
+          <input class="not-input" type="number" name="proje" min="0" max="100"
+                 value="{{ og.proje if og.proje is not none else '' }}" placeholder="—">
+        </td>
+        <td>
+          <input class="not-input" type="number" name="sunum" min="0" max="100"
+                 value="{{ og.sunum if og.sunum is not none else '' }}" placeholder="—">
+        </td>
+        <td>
+          <a href="/akademisyen/ogrenci/{{ og.id }}" class="btn btn-outline btn-sm">👁 Profil</a>
+        </td>
+        <td>
+          <button type="submit" class="btn btn-primary btn-sm">💾 Kaydet</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

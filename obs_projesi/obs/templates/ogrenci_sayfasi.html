@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}{{ ogrenci.ad }} {{ ogrenci.soyad }} — OBS{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1rem">
+  <a href="/akademisyen" class="btn btn-outline btn-sm">← Geri</a>
+</div>
+
+<div class="page-header">
+  <h1>{{ ogrenci.ad }} {{ ogrenci.soyad }}</h1>
+  <p>Öğrenci No: <strong>{{ ogrenci.numara }}</strong></p>
+</div>
+
+<!-- İstatistikler -->
+{% set toplam_devamsizlik = namespace(val=0) %}
+{% for d in dersler %}{% set toplam_devamsizlik.val = toplam_devamsizlik.val + (d.devamsizlik or 0) %}{% endfor %}
+
+<div class="grid3">
+  <div class="stat-card">
+    <div class="stat-num">{{ dersler|length }}</div>
+    <div class="stat-label">Kayıtlı Ders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:var(--warning)">{{ toplam_devamsizlik.val }}</div>
+    <div class="stat-label">Toplam Devamsızlık</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:var(--success)">{{ dersler|selectattr('final','ge',50)|list|length }}</div>
+    <div class="stat-label">Geçilen Ders</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Ders Bilgileri</div>
+  {% for ders in dersler %}
+  <div class="accordion-header" onclick="toggleAcc(this)">
+    <div>
+      <span class="badge badge-blue" style="margin-right:.6rem">{{ ders.kod }}</span>
+      <strong>{{ ders.ad }}</strong>
+    </div>
+    <div style="display:flex;align-items:center;gap:.8rem">
+      {% if ders.devamsizlik >= 7 %}
+        <span class="badge badge-red">{{ ders.devamsizlik }} Devamsızlık ⚠️</span>
+      {% else %}
+        <span class="badge badge-green">{{ ders.devamsizlik }} Devamsızlık</span>
+      {% endif %}
+      <span style="color:var(--muted)">▾</span>
+    </div>
+  </div>
+  <div class="accordion-body">
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:1.2rem; margin-bottom:.5rem;">
+      <table>
+        <thead><tr><th>Vize</th><th>Final</th><th>Proje</th><th>Sunum</th><th>Durum</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="not-val {% if ders.vize >= 70 %}geçti{% elif ders.vize >= 50 %}orta{% elif ders.vize is not none %}kaldı{% endif %}">
+              {{ ders.vize if ders.vize is not none else '—' }}
+            </td>
+            <td class="not-val {% if ders.final >= 70 %}geçti{% elif ders.final >= 50 %}orta{% elif ders.final is not none %}kaldı{% endif %}">
+              {{ ders.final if ders.final is not none else '—' }}
+            </td>
+            <td class="not-val {% if ders.proje >= 70 %}geçti{% elif ders.proje is not none %}orta{% endif %}">
+              {{ ders.proje if ders.proje is not none else '—' }}
+            </td>
+            <td class="not-val">{{ ders.sunum if ders.sunum is not none else '—' }}</td>
+            <td>
+              {% if ders.final is not none %}
+                {% if ders.final >= 50 %}<span class="badge badge-green">✓ Geçti</span>
+                {% else %}<span class="badge badge-red">✗ Kaldı</span>{% endif %}
+              {% else %}
+                <span class="badge badge-blue">Bekleniyor</span>
+              {% endif %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAcc(h){ h.nextElementSibling.classList.toggle('open'); }
+</script>
+{% endblock %}

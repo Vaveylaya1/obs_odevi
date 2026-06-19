@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Öğrenci Paneli — OBS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Hoş Geldin, {{ ogrenci.ad }} {{ ogrenci.soyad }} 👋</h1>
+  <p>Öğrenci No: <strong>{{ ogrenci.numara }}</strong> &nbsp;|&nbsp; {{ dersler|length }} ders kayıtlı</p>
+</div>
+
+<!-- İstatistikler -->
+{% set toplam = dersler|length %}
+{% set gecenler = dersler|selectattr('final','ge',50)|list|length %}
+<div class="grid3">
+  <div class="stat-card">
+    <div class="stat-num">{{ toplam }}</div>
+    <div class="stat-label">Toplam Ders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:var(--success)">{{ gecenler }}</div>
+    <div class="stat-label">Geçilen Ders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:var(--warning)">
+      {% set toplam_devamsizlik = namespace(val=0) %}
+      {% for d in dersler %}{% set toplam_devamsizlik.val = toplam_devamsizlik.val + (d.devamsizlik or 0) %}{% endfor %}
+      {{ toplam_devamsizlik.val }}
+    </div>
+    <div class="stat-label">Toplam Devamsızlık</div>
+  </div>
+</div>
+
+<!-- Ders Listesi -->
+<div class="card">
+  <div class="card-title">Derslerim</div>
+
+  {% if not dersler %}
+    <p style="color:var(--muted); text-align:center; padding:2rem">Henüz kayıtlı ders bulunmuyor.</p>
+  {% else %}
+  {% for ders in dersler %}
+  <div class="accordion-header" onclick="toggleAcc(this)">
+    <div>
+      <span class="badge badge-blue" style="margin-right:.6rem">{{ ders.kod }}</span>
+      <strong>{{ ders.ad }}</strong>
+      <span style="color:var(--muted); font-size:.83rem; margin-left:.8rem">{{ ders.unvan }} {{ ders.hoca_ad }} {{ ders.hoca_soyad }}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:.8rem">
+      {% if ders.devamsizlik is not none %}
+        {% if ders.devamsizlik >= 7 %}
+          <span class="badge badge-red">{{ ders.devamsizlik }} Devamsızlık ⚠️</span>
+        {% elif ders.devamsizlik >= 4 %}
+          <span class="badge badge-yellow">{{ ders.devamsizlik }} Devamsızlık</span>
+        {% else %}
+          <span class="badge badge-green">{{ ders.devamsizlik }} Devamsızlık</span>
+        {% endif %}
+      {% endif %}
+      <span style="color:var(--muted); font-size:1rem">▾</span>
+    </div>
+  </div>
+  <div class="accordion-body">
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:1.2rem; margin-bottom:.5rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>Vize</th>
+            <th>Final</th>
+            <th>Proje</th>
+            <th>Sunum</th>
+            <th>Durum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="not-val {% if ders.vize is not none %}{% if ders.vize >= 70 %}geçti{% elif ders.vize >= 50 %}orta{% else %}kaldı{% endif %}{% endif %}">
+                {{ ders.vize if ders.vize is not none else '—' }}
+              </div>
+              {% if ders.vize is not none %}
+              <div class="progress"><div class="progress-fill" style="width:{{ ders.vize }}%"></div></div>
+              {% endif %}
+            </td>
+            <td>
+              <div class="not-val {% if ders.final is not none %}{% if ders.final >= 70 %}geçti{% elif ders.final >= 50 %}orta{% else %}kaldı{% endif %}{% endif %}">
+                {{ ders.final if ders.final is not none else '—' }}
+              </div>
+              {% if ders.final is not none %}
+              <div class="progress"><div class="progress-fill" style="width:{{ ders.final }}%"></div></div>
+              {% endif %}
+            </td>
+            <td>
+              <div class="not-val {% if ders.proje is not none %}{% if ders.proje >= 70 %}geçti{% elif ders.proje >= 50 %}orta{% else %}kaldı{% endif %}{% endif %}">
+                {{ ders.proje if ders.proje is not none else '—' }}
+              </div>
+            </td>
+            <td>
+              <div class="not-val {% if ders.sunum is not none %}{% if ders.sunum >= 70 %}geçti{% elif ders.sunum >= 50 %}orta{% else %}kaldı{% endif %}{% endif %}">
+                {{ ders.sunum if ders.sunum is not none else '—' }}
+              </div>
+            </td>
+            <td>
+              {% if ders.final is not none %}
+                {% if ders.final >= 50 %}
+                  <span class="badge badge-green">✓ Geçti</span>
+                {% else %}
+                  <span class="badge badge-red">✗ Kaldı</span>
+                {% endif %}
+              {% else %}
+                <span class="badge badge-blue">Bekleniyor</span>
+              {% endif %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAcc(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+</script>
+{% endblock %}

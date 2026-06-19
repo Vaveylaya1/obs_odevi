@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% block title %}Admin Paneli — OBS{% endblock %}
+
+{% block extra_style %}
+<style>
+.admin-tabs { display:flex; gap:.5rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+.admin-tab {
+  padding:10px 22px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  font-size:0.88rem;
+  font-weight:600;
+  transition:.2s;
+}
+.admin-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Yönetim Paneli 🛡</h1>
+  <p>Sistem genelinde kullanıcı, ders ve kayıt yönetimi</p>
+</div>
+
+<!-- İstatistik -->
+<div class="grid3">
+  <div class="stat-card">
+    <div class="stat-num">{{ ogrenciler|length }}</div>
+    <div class="stat-label">Öğrenci</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:var(--accent2)">{{ akademisyenler|length }}</div>
+    <div class="stat-label">Akademisyen</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="color:var(--success)">{{ dersler|length }}</div>
+    <div class="stat-label">Ders</div>
+  </div>
+</div>
+
+<!-- Sekmeler -->
+<div class="admin-tabs">
+  <button class="admin-tab active" onclick="showTab('ogrenciler',this)">🎓 Öğrenciler</button>
+  <button class="admin-tab" onclick="showTab('akademisyenler',this)">👨‍🏫 Akademisyenler</button>
+  <button class="admin-tab" onclick="showTab('dersler',this)">📚 Dersler</button>
+  <button class="admin-tab" onclick="showTab('kayit',this)">🔗 Ders Kaydı</button>
+  <button class="admin-tab" onclick="showTab('ekle',this)">➕ Kullanıcı Ekle</button>
+</div>
+
+<!-- ÖĞRENCİLER -->
+<div id="ogrenciler" class="tab-content active">
+  <div class="card">
+    <div class="card-title">Öğrenci Listesi</div>
+    <table>
+      <thead><tr><th>No</th><th>Ad Soyad</th><th>Kullanıcı Adı</th><th>İşlem</th></tr></thead>
+      <tbody>
+        {% for og in ogrenciler %}
+        <tr>
+          <td><span class="badge badge-blue">{{ og.numara }}</span></td>
+          <td><strong>{{ og.ad }} {{ og.soyad }}</strong></td>
+          <td style="color:var(--muted); font-family:monospace">{{ og.kullanici_adi }}</td>
+          <td>
+            <form method="POST" action="/admin/kullanici-sil/{{ og.kullanici_id }}"
+                  onsubmit="return confirm('{{ og.ad }} silinsin mi?')">
+              <button type="submit" class="btn btn-danger btn-sm">🗑 Sil</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- AKADEMİSYENLER -->
+<div id="akademisyenler" class="tab-content">
+  <div class="card">
+    <div class="card-title">Akademisyen Listesi</div>
+    <table>
+      <thead><tr><th>Unvan</th><th>Ad Soyad</th><th>Kullanıcı Adı</th><th>İşlem</th></tr></thead>
+      <tbody>
+        {% for ak in akademisyenler %}
+        <tr>
+          <td><span class="badge badge-purple">{{ ak.unvan or 'Dr.' }}</span></td>
+          <td><strong>{{ ak.ad }} {{ ak.soyad }}</strong></td>
+          <td style="color:var(--muted); font-family:monospace">{{ ak.kullanici_adi }}</td>
+          <td>
+            <form method="POST" action="/admin/kullanici-sil/{{ ak.kullanici_id }}"
+                  onsubmit="return confirm('{{ ak.ad }} silinsin mi?')">
+              <button type="submit" class="btn btn-danger btn-sm">🗑 Sil</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- DERSLER -->
+<div id="dersler" class="tab-content">
+  <div class="card">
+    <div class="card-title">Ders Listesi</div>
+    <table>
+      <thead><tr><th>Kod</th><th>Ders Adı</th><th>Öğretim Üyesi</th><th>Kredi</th></tr></thead>
+      <tbody>
+        {% for d in dersler %}
+        <tr>
+          <td><span class="badge badge-purple">{{ d.kod }}</span></td>
+          <td><strong>{{ d.ad }}</strong></td>
+          <td>{{ d.unvan or '' }} {{ d.hoca_ad or '—' }} {{ d.hoca_soyad or '' }}</td>
+          <td><span class="badge badge-blue">{{ d.kredi }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Ders Ekle -->
+  <div class="card">
+    <div class="card-title">Yeni Ders Ekle</div>
+    <form method="POST" action="/admin/ders-ekle">
+      <div class="grid2">
+        <div class="form-group">
+          <label>Ders Kodu</label>
+          <input type="text" name="kod" placeholder="BIL401" required>
+        </div>
+        <div class="form-group">
+          <label>Ders Adı</label>
+          <input type="text" name="ad" placeholder="İleri Programlama" required>
+        </div>
+        <div class="form-group">
+          <label>Öğretim Üyesi</label>
+          <select name="akademisyen_id" required>
+            <option value="">— Seçin —</option>
+            {% for ak in akademisyenler %}
+            <option value="{{ ak.id }}">{{ ak.unvan }} {{ ak.ad }} {{ ak.soyad }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kredi</label>
+          <input type="number" name="kredi" value="3" min="1" max="8">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">➕ Ders Ekle</button>
+    </form>
+  </div>
+</div>
+
+<!-- DERS KAYDI -->
+<div id="kayit" class="tab-content">
+  <div class="card">
+    <div class="card-title">Öğrenciyi Derse Kaydet</div>
+    <form method="POST" action="/admin/ogrenci-ders-ekle">
+      <div class="grid2">
+        <div class="form-group">
+          <label>Öğrenci</label>
+          <select name="ogrenci_id" required>
+            <option value="">— Seçin —</option>
+            {% for og in ogrenciler %}
+            <option value="{{ og.id }}">{{ og.numara }} — {{ og.ad }} {{ og.soyad }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ders</label>
+          <select name="ders_id" required>
+            <option value="">— Seçin —</option>
+            {% for d in dersler %}
+            <option value="{{ d.id }}">{{ d.kod }} — {{ d.ad }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">🔗 Kaydı Oluştur</button>
+    </form>
+  </div>
+</div>
+
+<!-- KULLANICI EKLE -->
+<div id="ekle" class="tab-content">
+  <div class="card">
+    <div class="card-title">Yeni Kullanıcı Ekle</div>
+    <form method="POST" action="/admin/kullanici-ekle" id="addForm">
+      <div class="form-group">
+        <label>Kullanıcı Tipi</label>
+        <select name="rol" id="rolSec" onchange="updateForm()" required>
+          <option value="">— Seçin —</option>
+          <option value="ogrenci">🎓 Öğrenci</option>
+          <option value="akademisyen">👨‍🏫 Akademisyen</option>
+        </select>
+      </div>
+      <div class="grid2">
+        <div class="form-group">
+          <label>Kullanıcı Adı</label>
+          <input type="text" name="kullanici_adi" placeholder="kullanici_adi" required>
+        </div>
+        <div class="form-group">
+          <label>Şifre</label>
+          <input type="text" name="sifre" placeholder="şifre" required>
+        </div>
+        <div class="form-group">
+          <label>Ad</label>
+          <input type="text" name="ad" placeholder="Ad" required>
+        </div>
+        <div class="form-group">
+          <label>Soyad</label>
+          <input type="text" name="soyad" placeholder="Soyad" required>
+        </div>
+      </div>
+
+      <div id="ogrFields" style="display:none">
+        <div class="form-group">
+          <label>Öğrenci Numarası</label>
+          <input type="text" name="numara" placeholder="20240001">
+        </div>
+      </div>
+      <div id="akFields" style="display:none">
+        <div class="form-group">
+          <label>Unvan</label>
+          <select name="unvan">
+            <option>Prof. Dr.</option>
+            <option>Doç. Dr.</option>
+            <option>Dr. Öğr. Üyesi</option>
+            <option>Arş. Gör.</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">➕ Kullanıcı Ekle</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+function updateForm() {
+  const rol = document.getElementById('rolSec').value;
+  document.getElementById('ogrFields').style.display = rol === 'ogrenci' ? 'block' : 'none';
+  document.getElementById('akFields').style.display = rol === 'akademisyen' ? 'block' : 'none';
+}
+</script>
+{% endblock %}
